@@ -1,0 +1,53 @@
+# ============================================================================
+# planning_params.yaml
+# ============================================================================
+# Configuration for pick_place_planning nodes.
+# ============================================================================
+
+task_planner_node:
+  ros__parameters:
+    # --- Place Target ---
+    # Where to place the picked object (world frame coordinates)
+    place_position_x: 0.3
+    place_position_y: 0.3
+    place_position_z: 0.82  # Table height + small offset
+
+    # --- Pick Heights ---
+    pre_grasp_height: 0.15    # Height above object for pre-grasp
+    grasp_height: 0.02        # Z offset from object center for grasping
+    lift_height: 0.15         # Height to lift after grasping
+
+    # --- Place Heights ---
+    pre_place_height: 0.15    # Height above target for pre-place
+
+    # --- Timing ---
+    detection_timeout: 30.0   # Max seconds to wait for detection
+    auto_start: true          # Automatically start pipeline
+
+motion_planner_node:
+  ros__parameters:
+    # --- MoveIt Configuration ---
+    planning_group: "xarm7"
+    end_effector_link: "end_effector_link"
+    planning_time: 5.0
+    num_attempts: 10
+
+    # --- Velocity / Acceleration Limits ---
+    velocity_scaling: 0.3
+    accel_scaling: 0.3
+
+    # --- Tolerances ---
+    goal_tolerance: 0.01
+
+    # --- Cartesian Path ---
+    cartesian_step: 0.005
+    cartesian_fraction: 0.9
+
+gripper_controller_node:
+  ros__parameters:
+    # --- Gripper Positions ---
+    open_position: 0.04     # Fully open (meters)
+    close_position: 0.0     # Fully closed
+    grasp_force: 5.0        # Newtons
+    move_duration: 1.0      # Seconds
+    finger_joint: "left_finger_joint"

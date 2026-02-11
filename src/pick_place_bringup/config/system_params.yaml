@@ -1,0 +1,61 @@
+# ============================================================================
+# system_params.yaml
+# ============================================================================
+# Master system-level parameters for the full pick-and-place pipeline.
+# These can override individual package parameters when launched together.
+# ============================================================================
+
+# --- Global ---
+use_sim_time: true
+
+# --- Simulation ---
+simulation:
+  world_file: "pick_place_world.sdf"
+  robot_spawn_x: 0.0
+  robot_spawn_y: 0.0
+  robot_spawn_z: 0.0
+
+# --- Object Properties ---
+object:
+  name: "red_cube"
+  size: 0.04                    # meters (40mm cube)
+  color_hsv_lower_1: [0, 120, 70]
+  color_hsv_upper_1: [10, 255, 255]
+  color_hsv_lower_2: [170, 120, 70]
+  color_hsv_upper_2: [180, 255, 255]
+  expected_position:
+    x: 0.5
+    y: 0.0
+    z: 0.82
+
+# --- Target (Place Location) ---
+target:
+  position:
+    x: 0.3
+    y: 0.3
+    z: 0.82
+
+# --- Camera ---
+camera:
+  frame_rate: 30
+  image_width: 640
+  image_height: 480
+  focal_length_x: 554.26
+  focal_length_y: 554.26
+  principal_point_x: 320.0
+  principal_point_y: 240.0
+
+# --- Motion Planning ---
+motion:
+  planning_group: "xarm7"
+  end_effector_link: "end_effector_link"
+  planning_time_limit: 5.0
+  velocity_scaling: 0.3
+  acceleration_scaling: 0.3
+
+# --- Gripper ---
+gripper:
+  open_position: 0.04
+  close_position: 0.0
+  grasp_force: 5.0
+  finger_joint: "left_finger_joint"

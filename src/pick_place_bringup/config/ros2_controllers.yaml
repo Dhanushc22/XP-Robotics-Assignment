@@ -1,0 +1,82 @@
+# ============================================================================
+# ros2_controllers.yaml
+# ============================================================================
+# Controller configuration for ros2_control / gazebo_ros2_control.
+# Defines the joint state broadcaster, arm trajectory controller,
+# and gripper trajectory controller.
+# ============================================================================
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    # Controller list
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+# ── Joint State Broadcaster ─────────────────────────────────────────────
+joint_state_broadcaster:
+  ros__parameters:
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      - joint7
+      - left_finger_joint
+
+# ── Arm Controller (7 DOF) ─────────────────────────────────────────────
+arm_controller:
+  ros__parameters:
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      - joint7
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
+
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+
+    allow_partial_joints_goal: false
+    open_loop_control: true
+
+    constraints:
+      stopped_velocity_tolerance: 0.01
+      goal_time: 0.0
+
+# ── Gripper Controller ─────────────────────────────────────────────────
+gripper_controller:
+  ros__parameters:
+    joints:
+      - left_finger_joint
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
+
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+
+    allow_partial_joints_goal: true
+    open_loop_control: true

@@ -1,0 +1,377 @@
+<?xml version="1.0"?>
+<!--
+  xarm7_with_camera.urdf.xacro
+  ─────────────────────────────
+  Purpose:
+    Complete URDF for the xArm7 robot with an eye-in-hand RGB camera
+    mounted via a fixed joint to the end-effector link.
+
+  TF Tree:
+    world → base_link → link1 → ... → link7 → end_effector_link → camera_link → camera_optical_frame
+
+  Notes:
+    - If using the official xArm7 URDF packages, include them via xacro:include.
+    - This file provides a simplified skeleton suitable for simulation.
+    - Gazebo camera plugin is attached to camera_link.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="xarm7_pick_place">
+
+  <!-- ================================================================== -->
+  <!-- Arguments                                                          -->
+  <!-- ================================================================== -->
+  <xacro:arg name="use_sim" default="true"/>
+  <xacro:arg name="camera_fps" default="30"/>
+  <xacro:arg name="image_width" default="640"/>
+  <xacro:arg name="image_height" default="480"/>
+
+  <!-- ================================================================== -->
+  <!-- Include the base xArm7 URDF (official or custom)                   -->
+  <!-- Uncomment the line below if you have the official xarm_description  -->
+  <!-- ================================================================== -->
+  <!-- <xacro:include filename="$(find xarm_description)/urdf/xarm7.urdf.xacro"/> -->
+
+  <!-- ================================================================== -->
+  <!-- Simplified xArm7 Skeleton (for standalone simulation)              -->
+  <!-- Replace this section with official xArm7 URDF for production use   -->
+  <!-- ================================================================== -->
+
+  <!-- World link (fixed base) -->
+  <link name="world"/>
+
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Base Link -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.06" length="0.15"/>
+      </geometry>
+      <origin xyz="0 0 0.075" rpy="0 0 0"/>
+      <material name="dark_grey">
+        <color rgba="0.3 0.3 0.3 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.06" length="0.15"/>
+      </geometry>
+      <origin xyz="0 0 0.075" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="2.0"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <!-- Macro for arm links -->
+  <xacro:macro name="arm_link" params="name length radius color_r color_g color_b">
+    <link name="${name}">
+      <visual>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+        <material name="${name}_mat">
+          <color rgba="${color_r} ${color_g} ${color_b} 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+      </collision>
+      <inertial>
+        <mass value="1.0"/>
+        <origin xyz="0 0 ${length/2}"/>
+        <inertia ixx="0.005" ixy="0" ixz="0" iyy="0.005" iyz="0" izz="0.002"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <!-- Macro for revolute joints -->
+  <xacro:macro name="arm_joint" params="name parent child xyz rpy axis_xyz lower upper">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <axis xyz="${axis_xyz}"/>
+      <limit lower="${lower}" upper="${upper}" effort="50.0" velocity="3.14"/>
+      <dynamics damping="0.5" friction="0.1"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ================================================================== -->
+  <!-- 7-DOF Arm Links                                                    -->
+  <!-- ================================================================== -->
+  <xacro:arm_link name="link1" length="0.267"  radius="0.045" color_r="0.9" color_g="0.9" color_b="0.9"/>
+  <xacro:arm_link name="link2" length="0.293"  radius="0.040" color_r="0.85" color_g="0.85" color_b="0.85"/>
+  <xacro:arm_link name="link3" length="0.0525" radius="0.040" color_r="0.9" color_g="0.9" color_b="0.9"/>
+  <xacro:arm_link name="link4" length="0.2775" radius="0.035" color_r="0.85" color_g="0.85" color_b="0.85"/>
+  <xacro:arm_link name="link5" length="0.0525" radius="0.035" color_r="0.9" color_g="0.9" color_b="0.9"/>
+  <xacro:arm_link name="link6" length="0.0760" radius="0.030" color_r="0.85" color_g="0.85" color_b="0.85"/>
+  <xacro:arm_link name="link7" length="0.0760" radius="0.025" color_r="0.9" color_g="0.9" color_b="0.9"/>
+
+  <!-- ================================================================== -->
+  <!-- 7-DOF Arm Joints                                                   -->
+  <!-- ================================================================== -->
+  <xacro:arm_joint name="joint1" parent="base_link" child="link1"
+                   xyz="0 0 0.15" rpy="0 0 0" axis_xyz="0 0 1"
+                   lower="-6.2832" upper="6.2832"/>
+
+  <xacro:arm_joint name="joint2" parent="link1" child="link2"
+                   xyz="0 0 0.267" rpy="0 0 0" axis_xyz="0 1 0"
+                   lower="-2.059" upper="2.0944"/>
+
+  <xacro:arm_joint name="joint3" parent="link2" child="link3"
+                   xyz="0 0 0.293" rpy="0 0 0" axis_xyz="0 0 1"
+                   lower="-6.2832" upper="6.2832"/>
+
+  <xacro:arm_joint name="joint4" parent="link3" child="link4"
+                   xyz="0 0 0.0525" rpy="0 0 0" axis_xyz="0 1 0"
+                   lower="-0.192" upper="3.927"/>
+
+  <xacro:arm_joint name="joint5" parent="link4" child="link5"
+                   xyz="0 0 0.2775" rpy="0 0 0" axis_xyz="0 0 1"
+                   lower="-6.2832" upper="6.2832"/>
+
+  <xacro:arm_joint name="joint6" parent="link5" child="link6"
+                   xyz="0 0 0.0525" rpy="0 0 0" axis_xyz="0 1 0"
+                   lower="-1.6929" upper="3.1416"/>
+
+  <xacro:arm_joint name="joint7" parent="link6" child="link7"
+                   xyz="0 0 0.076" rpy="0 0 0" axis_xyz="0 0 1"
+                   lower="-6.2832" upper="6.2832"/>
+
+  <!-- ================================================================== -->
+  <!-- End Effector Link                                                  -->
+  <!-- ================================================================== -->
+  <link name="end_effector_link">
+    <visual>
+      <geometry>
+        <box size="0.04 0.08 0.02"/>
+      </geometry>
+      <material name="ee_mat">
+        <color rgba="0.2 0.2 0.2 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.04 0.08 0.02"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.3"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <joint name="end_effector_joint" type="fixed">
+    <parent link="link7"/>
+    <child link="end_effector_link"/>
+    <origin xyz="0 0 0.076" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ================================================================== -->
+  <!-- Parallel Gripper                                                   -->
+  <!-- ================================================================== -->
+  <!-- Left Finger -->
+  <link name="left_finger">
+    <visual>
+      <geometry>
+        <box size="0.01 0.01 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <material name="finger_mat">
+        <color rgba="0.6 0.6 0.6 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.01 0.01 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="left_finger_joint" type="prismatic">
+    <parent link="end_effector_link"/>
+    <child link="left_finger"/>
+    <origin xyz="0 0.02 0.01" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="0.04" effort="20.0" velocity="0.5"/>
+  </joint>
+
+  <!-- Right Finger -->
+  <link name="right_finger">
+    <visual>
+      <geometry>
+        <box size="0.01 0.01 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <material name="finger_mat_r">
+        <color rgba="0.6 0.6 0.6 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.01 0.01 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="right_finger_joint" type="prismatic">
+    <parent link="end_effector_link"/>
+    <child link="right_finger"/>
+    <origin xyz="0 -0.02 0.01" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.0" upper="0.04" effort="20.0" velocity="0.5"/>
+    <mimic joint="left_finger_joint" multiplier="1.0" offset="0.0"/>
+  </joint>
+
+  <!-- ================================================================== -->
+  <!-- Eye-in-Hand Camera (Fixed to End Effector)                         -->
+  <!-- ================================================================== -->
+  <link name="camera_link">
+    <visual>
+      <geometry>
+        <box size="0.03 0.03 0.02"/>
+      </geometry>
+      <material name="camera_mat">
+        <color rgba="0.1 0.1 0.8 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.03 0.03 0.02"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <!-- Camera mounted on end-effector, pointing downward -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="end_effector_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.03 0 0.0" rpy="0 ${pi/2} 0"/>
+  </joint>
+
+  <!-- Camera optical frame (Z forward, X right, Y down — ROS convention) -->
+  <link name="camera_optical_frame"/>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <!-- ================================================================== -->
+  <!-- Gazebo Camera Plugin                                               -->
+  <!-- ================================================================== -->
+  <gazebo reference="camera_link">
+    <sensor type="camera" name="eye_in_hand_camera">
+      <update_rate>$(arg camera_fps)</update_rate>
+      <camera name="rgb_camera">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>$(arg image_width)</width>
+          <height>$(arg image_height)</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>10.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>
+        </noise>
+      </camera>
+      <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>image_raw:=camera/image_raw</remapping>
+          <remapping>camera_info:=camera/camera_info</remapping>
+        </ros>
+        <camera_name>eye_in_hand</camera_name>
+        <frame_name>camera_optical_frame</frame_name>
+        <hack_baseline>0.0</hack_baseline>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- ================================================================== -->
+  <!-- Gazebo Joint Controllers (ros2_control)                            -->
+  <!-- ================================================================== -->
+  <ros2_control name="xarm7_system" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <joint name="joint1">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint7">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="left_finger_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+      <parameters>$(find pick_place_bringup)/config/ros2_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>
